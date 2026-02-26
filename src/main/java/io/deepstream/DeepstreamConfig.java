@@ -93,7 +93,11 @@ class DeepstreamConfig {
     int getRecordDeleteTimeout() {
         return Integer.parseInt(getOption(ConfigOptions.RECORD_DELETE_TIMEOUT, "3000"));
     }
-    
+
+    int getMaxMessageSize() {
+        return Integer.parseInt(getOption(ConfigOptions.MAX_MESSAGE_SIZE, "1048576"));
+    }
+
     MergeStrategy getRecordMergeStrategy() {
         return MergeStrategy.valueOf(getOption(ConfigOptions.RECORD_MERGE_STRATEGY, "REMOTE_WINS"));
     }

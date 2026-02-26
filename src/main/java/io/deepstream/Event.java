@@ -88,7 +88,15 @@ public enum Event {
     /**
      * To indicate multi subscriptions
      */
-    MULTIPLE_SUBSCRIPTIONS;
+    MULTIPLE_SUBSCRIPTIONS,
+    /**
+     * Server reported an invalid rpc correlation id.
+     */
+    INVALID_RPC_CORRELATION_ID,
+    /**
+     * Outgoing message size exceeded configured maximum.
+     */
+    MESSAGE_SIZE_TOO_BIG;
 
     @ObjectiveCName("getEvent:")
     static Event getEvent(String event ) {

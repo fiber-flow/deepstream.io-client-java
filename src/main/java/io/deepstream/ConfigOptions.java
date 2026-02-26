@@ -72,7 +72,11 @@ public enum ConfigOptions {
     /**
      * The merge strategy
      */
-    RECORD_MERGE_STRATEGY("recordMergeStrategy");
+    RECORD_MERGE_STRATEGY("recordMergeStrategy"),
+    /**
+     * Maximum serialized message size in bytes.
+     */
+    MAX_MESSAGE_SIZE("maxMessageSize");
 
     private String configOption;
 

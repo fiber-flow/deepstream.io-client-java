@@ -4,6 +4,11 @@ import com.google.j2objc.annotations.ObjectiveCName;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonSerializationContext;
+import com.google.gson.JsonSerializer;
+import java.lang.reflect.Type;
 
 /**
  * Creates a deepstream message string, based on the
@@ -13,6 +18,10 @@ class MessageBuilder {
 
     static private final String MPS = Character.toString( '\u001f' );
     static private final String MS = Character.toString( '\u001e' );
+    private static final Gson gson = new GsonBuilder()
+        .enableComplexMapKeySerialization()
+        .registerTypeHierarchyAdapter(Throwable.class, new ThrowableSerializer())
+        .create();
 
     @ObjectiveCName("getMsg:action:name:data:")
     public static String getMsg( Topic topic, Actions action, String name, String data ) {
@@ -59,8 +68,28 @@ class MessageBuilder {
             return Types.NULL.toString();
         }
         else {
-            Gson gson = new GsonBuilder().enableComplexMapKeySerialization().create();
             return Types.OBJECT.toString() + gson.toJson( value );
+        }
+    }
+
+    /**
+     * Java 17+ disallows reflective access to internal Throwable fields,
+     * so serialize throwables explicitly instead of relying on reflection.
+     */
+    private static class ThrowableSerializer implements JsonSerializer<Throwable> {
+        @Override
+        public JsonElement serialize(Throwable src, Type typeOfSrc, JsonSerializationContext context) {
+            if (src == null) {
+                return null;
+            }
+
+            JsonObject object = new JsonObject();
+            object.addProperty("type", src.getClass().getName());
+            object.addProperty("message", src.getMessage());
+            if (src.getCause() != null && src.getCause() != src) {
+                object.add("cause", context.serialize(src.getCause()));
+            }
+            return object;
         }
     }
 

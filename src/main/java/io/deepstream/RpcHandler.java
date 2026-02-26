@@ -1,7 +1,10 @@
 package io.deepstream;
 
 import com.google.j2objc.annotations.ObjectiveCName;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.concurrent.CountDownLatch;
@@ -17,6 +20,7 @@ public class RpcHandler {
     private final Map<String, RpcRequestedListener> providers;
     private final UtilAckTimeoutRegistry ackTimeoutRegistry;
     private final Map<String, Rpc> rpcs;
+    private static final Logger logger = LogManager.getRootLogger();
 
     /**
      * The main class for remote procedure calls
@@ -155,8 +159,18 @@ public class RpcHandler {
          * order is different to ack and response messages
          */
         if( message.action == Actions.ERROR || message.action == Actions.ACK ) {
-            rpcName = message.data[ 1 ];
-            correlationId = message.data[ 2 ];
+            if (message.data.length > 0 && Event.INVALID_RPC_CORRELATION_ID.name().equals(message.data[0])) {
+                logger.error("Received INVALID_RPC_CORRELATION_ID from deepstream");
+                return;
+            }
+            try {
+                rpcName = message.data[ 1 ];
+                correlationId = message.data[ 2 ];
+            } catch (Exception ex) {
+                logger.error("Unexpected RPC message format: action={}, topic={}, data={}, raw={}",
+                        message.action, message.topic, Arrays.toString(message.data), message.raw, ex);
+                throw ex;
+            }
         } else {
             rpcName = message.data[ 0 ];
             correlationId = message.data[ 1 ];

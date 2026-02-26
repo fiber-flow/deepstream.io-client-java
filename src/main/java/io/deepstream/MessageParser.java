@@ -29,6 +29,9 @@ class MessageParser {
         String[] rawMessages = message.split( MS );
         Message parsedMessage;
         for (String rawMessage : rawMessages) {
+            if (rawMessage == null || rawMessage.isEmpty()) {
+                continue;
+            }
             parsedMessage = parseMessage(rawMessage, client);
             if (parsedMessage != null) {
                 messages.add(parsedMessage);
